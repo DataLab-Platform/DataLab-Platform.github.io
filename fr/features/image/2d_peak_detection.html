@@ -47,20 +47,20 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=bd867006"></script>
+    <script src="../../_static/documentation_options.js?v=8a7efa6c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -123,7 +123,7 @@
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Alerte de version"></aside>
 </div>
 <aside class="bd-header-announcement" aria-label="Announcement">
-  <div class="bd-header-announcement__content">Retrouvez DataLab sur le stand CODRA à <a href='https://datalab-platform.com/fr/outreach/compute2026.html'>Compute! Paris 2026</a> (25–26 novembre) et en conférence à <a href='https://datalab-platform.com/fr/outreach/osxp2026.html'>OSXP 2026</a> (9 décembre).</div>
+  <div class="bd-header-announcement__content">Retrouvez DataLab en conférence à <a href='https://datalab-platform.com/fr/outreach/osxp2026.html'>OSXP 2026</a> (9 décembre).</div>
 </aside>
 
   
@@ -157,7 +157,7 @@
     <img src="../../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.1</p>
+    <p class="title logo__title">v1.4.2</p>
   
 </a></div>
     
@@ -654,7 +654,7 @@
 <li><p>Ensuite, la différence entre ces deux images filtrées est ecrêtée à une valeur correspondant à un seuil défini par l’utilisateur</p></li>
 <li><p>L’image résultante est étiquetée en utilisant <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.label.html">scipy.ndimage.label</a></p></li>
 <li><p>Les coordonnées des pics sont ensuites obtenues en calculant le centre de chaque étiquette</p></li>
-<li><p>Les doublons sont éventuellement supprimés</p></li>
+<li><p>Les doublons sont supprimés : les pics sont retenus par valeur décroissante (à valeur égale, dans l’ordre des lignes de l’image), et un pic plus proche qu’une taille de voisinage d’un pic plus intense déjà retenu est écarté</p></li>
 </ul>
 </dd>
 <dt>Les paramètrees de la détection de pics 2D sont les suivants :</dt><dd><ul class="simple">
@@ -680,6 +680,10 @@
 <span class="sd">    Detection threshold level is relative to difference</span>
 <span class="sd">    between data maximum and minimum values.</span>
 
+<span class="sd">    Local maxima closer than ``size`` pixels to a stronger retained peak are</span>
+<span class="sd">    discarded: peaks are retained by decreasing value, equal values in the order</span>
+<span class="sd">    of the image rows. Retained peaks are returned in the order of the image rows.</span>
+
 <span class="sd">    Args:</span>
 <span class="sd">        data: Input data</span>
 <span class="sd">        size: Neighborhood size (default: None)</span>
@@ -698,18 +702,18 @@
     <span class="n">maxima</span> <span class="o">=</span> <span class="n">data</span> <span class="o">==</span> <span class="n">data_max</span>
     <span class="n">maxima</span><span class="p">[</span><span class="n">diff</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">labeled</span><span class="p">,</span> <span class="n">_num_objects</span> <span class="o">=</span> <span class="n">spi</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">maxima</span><span class="p">)</span>
-    <span class="n">slices</span> <span class="o">=</span> <span class="n">spi</span><span class="o">.</span><span class="n">find_objects</span><span class="p">(</span><span class="n">labeled</span><span class="p">)</span>
-    <span class="n">coords</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">dy</span><span class="p">,</span> <span class="n">dx</span> <span class="ow">in</span> <span class="n">slices</span><span class="p">:</span>
+    <span class="n">values_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">coords</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">dy</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">spi</span><span class="o">.</span><span class="n">find_objects</span><span class="p">(</span><span class="n">labeled</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
         <span class="n">x_center</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">dx</span><span class="o">.</span><span class="n">start</span> <span class="o">+</span> <span class="n">dx</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
         <span class="n">y_center</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">dy</span><span class="o">.</span><span class="n">start</span> <span class="o">+</span> <span class="n">dy</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
         <span class="n">coords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x_center</span><span class="p">,</span> <span class="n">y_center</span><span class="p">))</span>
+        <span class="c1"># A candidate region is a plateau: all its pixels share the same value</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">values_data</span><span class="p">[</span><span class="n">dy</span><span class="p">,</span> <span class="n">dx</span><span class="p">][</span><span class="n">labeled</span><span class="p">[</span><span class="n">dy</span><span class="p">,</span> <span class="n">dx</span><span class="p">]</span> <span class="o">==</span> <span class="n">label</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="c1"># Eventually removing duplicates</span>
-        <span class="n">dist</span> <span class="o">=</span> <span class="n">distance_matrix</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">dist</span> <span class="o">&lt;</span> <span class="n">size</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">dist</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))[</span><span class="mi">1</span><span class="p">])):</span>
-            <span class="n">coords</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="p">[</span><span class="n">_suppress_non_maxima</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">size</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">coords</span>
 </pre></div>
 </div>
 </div></blockquote>
@@ -761,8 +765,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -795,7 +799,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Construit avec le <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">thème PyData Sphinx</a> 0.24.0.
+  Construit avec le <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">thème PyData Sphinx</a> 0.25.0.
 </p></div>
       
     </div>

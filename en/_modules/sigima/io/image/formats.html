@@ -38,20 +38,20 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=350a9c04"></script>
+    <script src="../../../../_static/documentation_options.js?v=02f2166e"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -111,7 +111,7 @@
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
 </div>
 <aside class="bd-header-announcement" aria-label="Announcement">
-  <div class="bd-header-announcement__content">Meet DataLab at the CODRA booth at <a href='https://datalab-platform.com/en/outreach/compute2026.html'>Compute! Paris 2026</a> (November 25–26) and at the <a href='https://datalab-platform.com/en/outreach/osxp2026.html'>OSXP 2026 talk</a> (December 9).</div>
+  <div class="bd-header-announcement__content">Meet DataLab at the <a href='https://datalab-platform.com/en/outreach/osxp2026.html'>OSXP 2026 talk</a> (December 9).</div>
 </aside>
 
   
@@ -145,7 +145,7 @@
     <img src="../../../../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.1</p>
+    <p class="title logo__title">v1.4.2</p>
   
 </a></div>
     
@@ -524,6 +524,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.io</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">skimage.io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tifffile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">guidata.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">HDF5Reader</span><span class="p">,</span> <span class="n">HDF5Writer</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">sigima._metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
@@ -609,6 +610,86 @@
         <span class="n">writer</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_grayscale_from_samples</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert channels-last data without normalizing its value range."""</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># Grayscale + alpha</span>
+    <span class="n">rgb</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+    <span class="n">gray</span> <span class="o">=</span> <span class="n">rgb</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">rgb</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
+        <span class="n">gray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">gray</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">gray</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">rgb</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_tiff_pages</span><span class="p">(</span><span class="n">tiff</span><span class="p">:</span> <span class="n">tifffile</span><span class="o">.</span><span class="n">TiffFile</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">tifffile</span><span class="o">.</span><span class="n">TiffPage</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Validate the layout before decoding any TIFF pixels."""</span>
+    <span class="n">layout</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Unsupported TIFF layout in </span><span class="si">{</span><span class="n">filename</span><span class="si">!r}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tiff</span><span class="o">.</span><span class="n">series</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: expected exactly one image series"</span><span class="p">)</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="n">tiff</span><span class="o">.</span><span class="n">series</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">tiff</span><span class="o">.</span><span class="n">is_ome</span> <span class="ow">and</span> <span class="n">series</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"ome"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: OME series is unreadable or spans multiple files"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: pyramids are not supported"</span><span class="p">)</span>
+
+    <span class="n">page_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">tiff</span><span class="o">.</span><span class="n">pages</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">page_count</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">pages</span><span class="p">)</span> <span class="o">!=</span> <span class="n">page_count</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: series does not match the file's pages"</span><span class="p">)</span>
+    <span class="n">pages</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">frame</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">tiff</span><span class="o">.</span><span class="n">pages</span><span class="p">,</span> <span class="n">series</span><span class="o">.</span><span class="n">pages</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">frame</span><span class="o">.</span><span class="n">is_virtual</span>
+            <span class="ow">or</span> <span class="n">entry</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">entry</span><span class="o">.</span><span class="n">parent</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">tiff</span>
+            <span class="ow">or</span> <span class="n">entry</span><span class="o">.</span><span class="n">offset</span> <span class="o">!=</span> <span class="n">frame</span><span class="o">.</span><span class="n">offset</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: series does not match the file's page order"</span><span class="p">)</span>
+        <span class="c1"># A TiffFrame inherits tags from its keyframe; inspect the actual page.</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">aspage</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">tifffile</span><span class="o">.</span><span class="n">TiffFrame</span><span class="p">)</span> <span class="k">else</span> <span class="n">frame</span>
+        <span class="k">if</span> <span class="n">page</span><span class="o">.</span><span class="n">subifds</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: pages with sub-IFDs are not supported"</span><span class="p">)</span>
+        <span class="n">pages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">page</span><span class="p">)</span>
+
+    <span class="n">first</span> <span class="o">=</span> <span class="n">pages</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">grayscale_page</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">axes</span> <span class="o">==</span> <span class="s2">"YX"</span> <span class="ow">and</span> <span class="n">first</span><span class="o">.</span><span class="n">samplesperpixel</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">sampled_page</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">axes</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"YXS"</span><span class="p">,</span> <span class="s2">"SYX"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">first</span><span class="o">.</span><span class="n">samplesperpixel</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">page_count</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="ow">and</span> <span class="n">series</span><span class="o">.</span><span class="n">axes</span> <span class="o">==</span> <span class="n">first</span><span class="o">.</span><span class="n">axes</span>
+        <span class="ow">and</span> <span class="n">series</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">first</span><span class="o">.</span><span class="n">shape</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">grayscale_page</span> <span class="ow">or</span> <span class="n">sampled_page</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="n">pages</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">axes</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span>
+        <span class="ow">or</span> <span class="n">series</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="s2">"XYS"</span>
+        <span class="ow">or</span> <span class="n">series</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="s2">"YX"</span>
+        <span class="ow">or</span> <span class="n">series</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">page_count</span><span class="p">,</span> <span class="o">*</span><span class="n">first</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: expected a 2D image or one axis of 2D pages"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">photometric</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="n">tifffile</span><span class="o">.</span><span class="n">PHOTOMETRIC</span><span class="o">.</span><span class="n">MINISBLACK</span><span class="p">,</span>
+        <span class="n">tifffile</span><span class="o">.</span><span class="n">PHOTOMETRIC</span><span class="o">.</span><span class="n">MINISWHITE</span><span class="p">,</span>
+    <span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">page</span><span class="o">.</span><span class="n">axes</span> <span class="o">!=</span> <span class="s2">"YX"</span>
+        <span class="ow">or</span> <span class="n">page</span><span class="o">.</span><span class="n">samplesperpixel</span> <span class="o">!=</span> <span class="mi">1</span>
+        <span class="ow">or</span> <span class="n">page</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">shape</span>
+        <span class="ow">or</span> <span class="n">page</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">dtype</span>
+        <span class="ow">or</span> <span class="n">page</span><span class="o">.</span><span class="n">photometric</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">photometric</span>
+        <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">pages</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layout</span><span class="si">}</span><span class="s2">: stack pages must be homogeneous grayscale images"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pages</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_decode_tiff_page</span><span class="p">(</span><span class="n">page</span><span class="p">:</span> <span class="n">tifffile</span><span class="o">.</span><span class="n">TiffPage</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Decode a validated TIFF page with an explicit sample axis, if present."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">asarray</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">page</span><span class="o">.</span><span class="n">axes</span> <span class="o">==</span> <span class="s2">"SYX"</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_grayscale_from_samples</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">data</span>
+
+
 <div class="viewcode-block" id="ClassicsImageFormat">
 <a class="viewcode-back" href="../../../../features/advanced/plugins/api.html#datalab.plugins.ClassicsImageFormat">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ClassicsImageFormat</span><span class="p">(</span><span class="n">SingleImageFormatBase</span><span class="p">):</span>
@@ -620,6 +701,35 @@
         <span class="n">readable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">writeable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
+
+<div class="viewcode-block" id="ClassicsImageFormat.read">
+<a class="viewcode-back" href="../../../../features/advanced/plugins/api.html#datalab.plugins.ClassicsImageFormat.read">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">worker</span><span class="p">:</span> <span class="n">CallbackWorkerProtocol</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">param</span><span class="p">:</span> <span class="n">gds</span><span class="o">.</span><span class="n">DataSet</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ImageObj</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Read one image or all pages of a grayscale TIFF stack."""</span>
+        <span class="k">if</span> <span class="n">osp</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">".tif"</span><span class="p">,</span> <span class="s2">".tiff"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">worker</span><span class="p">,</span> <span class="n">param</span><span class="o">=</span><span class="n">param</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validate_read_param</span><span class="p">(</span><span class="n">param</span><span class="p">)</span>
+        <span class="n">images</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ImageObj</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1"># Do not follow references to other TIFF files in OME metadata.</span>
+        <span class="k">with</span> <span class="n">tifffile</span><span class="o">.</span><span class="n">TiffFile</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">_multifile</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">tiff</span><span class="p">:</span>
+            <span class="n">pages</span> <span class="o">=</span> <span class="n">_get_tiff_pages</span><span class="p">(</span><span class="n">tiff</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pages</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">worker</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">worker</span><span class="o">.</span><span class="n">was_canceled</span><span class="p">():</span>
+                    <span class="k">break</span>
+                <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_image_from_data</span><span class="p">(</span>
+                    <span class="n">filename</span><span class="p">,</span> <span class="n">_decode_tiff_page</span><span class="p">(</span><span class="n">page</span><span class="p">),</span> <span class="n">index</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="p">)</span>
+                <span class="n">images</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">worker</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">worker</span><span class="o">.</span><span class="n">set_progress</span><span class="p">((</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">images</span></div>
+
 
 <div class="viewcode-block" id="ClassicsImageFormat.read_data">
 <a class="viewcode-back" href="../../../../features/advanced/plugins/api.html#datalab.plugins.ClassicsImageFormat.read_data">[docs]</a>
@@ -633,29 +743,16 @@
 <span class="sd">        Returns:</span>
 <span class="sd">            Image array data</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">osp</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">".tif"</span><span class="p">,</span> <span class="s2">".tiff"</span><span class="p">):</span>
+            <span class="k">with</span> <span class="n">tifffile</span><span class="o">.</span><span class="n">TiffFile</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">_multifile</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">tiff</span><span class="p">:</span>
+                <span class="n">pages</span> <span class="o">=</span> <span class="n">_get_tiff_pages</span><span class="p">(</span><span class="n">tiff</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">filename</span><span class="si">!r}</span><span class="s2"> contains a TIFF stack; use read_images"</span>
+                    <span class="p">)</span>
+                <span class="k">return</span> <span class="n">_decode_tiff_page</span><span class="p">(</span><span class="n">pages</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">skimage</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
-            <span class="c1"># Color image (e.g. RGB/RGBA JPEG or PNG): convert to grayscale while</span>
-            <span class="c1"># *preserving the original value range*. This is intentionally not</span>
-            <span class="c1"># done with skimage's ``as_gray=True`` option, which returns a float</span>
-            <span class="c1"># image normalized to [0, 1] (via ``rgb2gray``): that scaling made</span>
-            <span class="c1"># the imported values unusable for quantitative analysis (all values</span>
-            <span class="c1"># &lt;= 1). The conversion below mirrors ImageJ's default behavior: an</span>
-            <span class="c1"># unweighted mean of the color channels, kept in the source integer</span>
-            <span class="c1"># range (0-255 for 8-bit, 0-65535 for 16-bit, etc.).</span>
-            <span class="n">nchannels</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">nchannels</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-                <span class="c1"># Grayscale + alpha: keep the grayscale channel only</span>
-                <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># RGB or RGBA: drop the alpha channel (if any) and average R, G, B</span>
-                <span class="n">rgb</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="p">:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span>
-                <span class="n">src_dtype</span> <span class="o">=</span> <span class="n">rgb</span><span class="o">.</span><span class="n">dtype</span>
-                <span class="n">gray</span> <span class="o">=</span> <span class="n">rgb</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">src_dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
-                    <span class="n">gray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">gray</span><span class="p">)</span>
-                <span class="n">data</span> <span class="o">=</span> <span class="n">gray</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">src_dtype</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">data</span></div>
+        <span class="k">return</span> <span class="n">_grayscale_from_samples</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">data</span></div>
 
 
 <div class="viewcode-block" id="ClassicsImageFormat.write_data">
@@ -1701,8 +1798,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1735,7 +1832,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
