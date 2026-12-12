@@ -60,7 +60,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=8a7efa6c"></script>
+    <script src="../../../_static/documentation_options.js?v=2e067e75"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -157,7 +157,7 @@
     <img src="../../../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.2</p>
+    <p class="title logo__title">v1.4.3</p>
   
 </a></div>
     
@@ -629,6 +629,76 @@ potential confusion between the two types of selection.</p>
 <dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">datalab.gui.objectview.</span></span><span class="sig-name descname"><span class="pre">SimpleObjectTree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QW.QWidget</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objmodel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="objectmodel.html#datalab.objectmodel.ObjectModel" title="datalab.objectmodel.ObjectModel"><span class="pre">ObjectModel</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree" title="Lien vers cette définition">#</a></dt>
 <dd><p>Base object handling panel list widget, object (sig/ima) lists</p>
+<p>The number of each object (<code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">N</span></code> in the panel, whatever its group) and
+of each group (<code class="docutils literal notranslate"><span class="pre">G1</span></code> to <code class="docutils literal notranslate"><span class="pre">Gn</span></code>) is shown before its icon, unless hidden (see
+<a class="reference internal" href="#datalab.gui.objectview.SimpleObjectTree.set_numbers_visible" title="datalab.gui.objectview.SimpleObjectTree.set_numbers_visible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_numbers_visible()</span></code></a>). These numbers are positions, given by the model
+when painted: they change when objects are removed or moved, and are never
+stored. The <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> reference of each item is shown below its title, after
+it (on the same line), or not at all (see <a class="reference internal" href="#datalab.gui.objectview.SimpleObjectTree.set_reference_position" title="datalab.gui.objectview.SimpleObjectTree.set_reference_position"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_reference_position()</span></code></a>), and
+always in its tooltip, after its whole title. When long titles make the tree
+scroll horizontally, it keeps its horizontal position when the current item
+changes (see <a class="reference internal" href="#datalab.gui.objectview.SimpleObjectTree.scrollTo" title="datalab.gui.objectview.SimpleObjectTree.scrollTo"><code class="xref py py-meth docutils literal notranslate"><span class="pre">scrollTo()</span></code></a>).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.set_numbers_visible">
+<span class="sig-name descname"><span class="pre">set_numbers_visible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">visible</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.set_numbers_visible"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.set_numbers_visible" title="Lien vers cette définition">#</a></dt>
+<dd><p>Show or hide the numbers of objects and groups</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>visible</strong> – True to show the numbers</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.are_numbers_visible">
+<span class="sig-name descname"><span class="pre">are_numbers_visible</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.are_numbers_visible"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.are_numbers_visible" title="Lien vers cette définition">#</a></dt>
+<dd><p>Return True if the numbers of objects and groups are shown</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.set_reference_position">
+<span class="sig-name descname"><span class="pre">set_reference_position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.set_reference_position"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.set_reference_position" title="Lien vers cette définition">#</a></dt>
+<dd><p>Set the position of the <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> reference of objects and groups</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>position</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;below&quot;</span></code> (below the title), <code class="docutils literal notranslate"><span class="pre">&quot;after&quot;</span></code> (after the title,
+on the same line) or <code class="docutils literal notranslate"><span class="pre">&quot;hidden&quot;</span></code></p>
+</dd>
+<dt class="field-even">Lève<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(dans Python v3.15)"><strong>ValueError</strong></a> – if the position is unknown</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.get_reference_position">
+<span class="sig-name descname"><span class="pre">get_reference_position</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.get_reference_position"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.get_reference_position" title="Lien vers cette définition">#</a></dt>
+<dd><p>Return the position of the <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> reference of objects and groups
+(see <a class="reference internal" href="#datalab.gui.objectview.SimpleObjectTree.set_reference_position" title="datalab.gui.objectview.SimpleObjectTree.set_reference_position"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_reference_position()</span></code></a>)</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.get_number_text">
+<span class="sig-name descname"><span class="pre">get_number_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QModelIndex</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.get_number_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.get_number_text" title="Lien vers cette définition">#</a></dt>
+<dd><p>Return the number shown for an item: <code class="docutils literal notranslate"><span class="pre">3</span></code> for the third object of the
+model (<code class="docutils literal notranslate"><span class="pre">dl[3]</span></code> in the internal console), <code class="docutils literal notranslate"><span class="pre">G1</span></code> for the first group</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> – model index of the item</p>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number text, empty if the item is not in the model</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.update_number_width">
+<span class="sig-name descname"><span class="pre">update_number_width</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.update_number_width"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.update_number_width" title="Lien vers cette définition">#</a></dt>
+<dd><p>Fit the space of the numbers to the largest numbers of objects and
+groups</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.initialize_from">
 <span class="sig-name descname"><span class="pre">initialize_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sobjlist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#datalab.gui.objectview.SimpleObjectTree" title="datalab.gui.objectview.SimpleObjectTree"><span class="pre">SimpleObjectTree</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.initialize_from"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.initialize_from" title="Lien vers cette définition">#</a></dt>
@@ -781,7 +851,18 @@ when the cursor is not over an anchor.</p>
 <dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.changeEvent">
 <span class="sig-name descname"><span class="pre">changeEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.changeEvent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.changeEvent" title="Lien vers cette définition">#</a></dt>
 <dd><p>Reimplement Qt method to keep hover events after a style change (some
-styles disable them when unpolishing item views)</p>
+styles disable them when unpolishing item views), and to fit the space of
+the numbers to the new font or style</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.scrollTo">
+<span class="sig-name descname"><span class="pre">scrollTo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QModelIndex</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hint</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ScrollHint</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.scrollTo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.scrollTo" title="Lien vers cette définition">#</a></dt>
+<dd><p>Reimplement Qt method to scroll vertically only</p>
+<p>When long titles make the column wider than the viewport, Qt scrolls back
+to its left edge whenever an item is made visible (e.g. after a click, or
+when the current item changes): the horizontal position chosen by the user
+is kept instead.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -803,7 +884,7 @@ objects are added to the model but the tree was not properly updated.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="datalab.gui.objectview.SimpleObjectTree.resize_title_column">
 <span class="sig-name descname"><span class="pre">resize_title_column</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(dans Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><span class="pre">QTreeWidgetItem</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/datalab/gui/objectview.html#SimpleObjectTree.resize_title_column"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#datalab.gui.objectview.SimpleObjectTree.resize_title_column" title="Lien vers cette définition">#</a></dt>
-<dd><p>Fit the title column to the titles.</p>
+<dd><p>Fit the title column to the titles, preceded by their numbers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>items</strong> – Items just added to a tree whose column was already fitted to
@@ -1220,6 +1301,12 @@ It is also called when the user clicks on an item that was already selected.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simple-object-tree">Simple object tree</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.set_numbers_visible"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.set_numbers_visible()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.are_numbers_visible"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.are_numbers_visible()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.set_reference_position"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.set_reference_position()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.get_reference_position"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.get_reference_position()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.get_number_text"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.get_number_text()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.update_number_width"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.update_number_width()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.initialize_from"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.initialize_from()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.iter_items"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.iter_items()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.get_item_from_id"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.get_item_from_id()</span></code></a></li>
@@ -1243,6 +1330,7 @@ It is also called when the user clicks on an item that was already selected.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.hovered_index"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.hovered_index()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.viewportEvent"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.viewportEvent()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.changeEvent"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.changeEvent()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.scrollTo"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.scrollTo()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.populate_tree"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.populate_tree()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.update_tree"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.update_tree()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab.gui.objectview.SimpleObjectTree.resize_title_column"><code class="docutils literal notranslate"><span class="pre">SimpleObjectTree.resize_title_column()</span></code></a></li>

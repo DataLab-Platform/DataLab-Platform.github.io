@@ -51,7 +51,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=8a7efa6c"></script>
+    <script src="../../../../_static/documentation_options.js?v=2e067e75"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -146,7 +146,7 @@
     <img src="../../../../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.2</p>
+    <p class="title logo__title">v1.4.3</p>
   
 </a></div>
     
@@ -765,7 +765,6 @@
 
         <span class="c1"># Properties tab</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="n">gdq</span><span class="o">.</span><span class="n">DataSetEditGroupBox</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">objclass</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">SIG_APPLY_BUTTON_CLICKED</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">panel</span><span class="o">.</span><span class="n">properties_changed</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">setEnabled</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__original_values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
@@ -1242,13 +1241,15 @@
 <span class="sd">            val2: second value</span>
 
 <span class="sd">        Returns:</span>
-<span class="sd">            True if values are equal</span>
+<span class="sd">            True if values are equal (NaN elements of arrays being equal)</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">val1</span> <span class="ow">is</span> <span class="n">val2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
         <span class="c1"># Handle numpy arrays</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
                 <span class="k">return</span> <span class="kc">False</span>
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span> <span class="n">val2</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span> <span class="n">val2</span><span class="p">,</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="c1"># Handle regular comparison</span>
         <span class="k">return</span> <span class="n">val1</span> <span class="o">==</span> <span class="n">val2</span>
 
@@ -4918,6 +4919,14 @@
 <span class="sd">        refresh plot and update object view."""</span>
         <span class="c1"># Get only the properties that have changed from the original values</span>
         <span class="n">changed_props</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">objprop</span><span class="o">.</span><span class="n">get_changed_properties</span><span class="p">()</span>
+        <span class="c1"># Data arrays and metadata belong to the object shown in the Properties</span>
+        <span class="c1"># panel (the current object): the other selected objects keep theirs.</span>
+        <span class="n">shared_props</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">key</span><span class="p">:</span> <span class="n">value</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">changed_props</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">))</span>
+        <span class="p">}</span>
+        <span class="n">current_obj</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">objview</span><span class="o">.</span><span class="n">get_current_object</span><span class="p">()</span>
 
         <span class="c1"># Apply only the changed properties to all selected objects.</span>
         <span class="c1"># The ``replaying()`` guard suppresses synthetic history capture.</span>
@@ -4925,7 +4934,8 @@
             <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">objview</span><span class="o">.</span><span class="n">get_sel_objects</span><span class="p">(</span><span class="n">include_groups</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
                 <span class="n">obj</span><span class="o">.</span><span class="n">mark_roi_as_changed</span><span class="p">()</span>
                 <span class="c1"># Update only the changed properties instead of all properties</span>
-                <span class="n">update_dataset</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">changed_props</span><span class="p">)</span>
+                <span class="n">props</span> <span class="o">=</span> <span class="n">changed_props</span> <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="n">current_obj</span> <span class="k">else</span> <span class="n">shared_props</span>
+                <span class="n">update_dataset</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">objview</span><span class="o">.</span><span class="n">update_item</span><span class="p">(</span><span class="n">get_uuid</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span>
 
         <span class="c1"># Refresh all selected items, including non-visible ones (only_visible=False)</span>
@@ -5553,7 +5563,12 @@
         <span class="n">rdatadict</span> <span class="o">=</span> <span class="n">create_resultdata_dict</span><span class="p">(</span><span class="n">objs</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">rdatadict</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">rdata</span> <span class="ow">in</span> <span class="n">rdatadict</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                <span class="n">show_resultdata</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parentWidget</span><span class="p">(),</span> <span class="n">rdata</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">objs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">PREFIX</span><span class="si">}</span><span class="s2">_results"</span><span class="p">)</span>
+                <span class="n">show_resultdata</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">parentWidget</span><span class="p">(),</span>
+                    <span class="n">rdata</span><span class="p">,</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">objs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">PREFIX</span><span class="si">}</span><span class="s2">_results"</span><span class="p">,</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">mainwindow</span><span class="o">.</span><span class="n">render_object_title</span><span class="p">,</span>
+                <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">__show_no_result_warning</span><span class="p">()</span></div>
 

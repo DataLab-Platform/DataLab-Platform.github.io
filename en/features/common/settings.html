@@ -61,7 +61,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=02f2166e"></script>
+    <script src="../../_static/documentation_options.js?v=a68a9277"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -157,7 +157,7 @@
     <img src="../../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.2</p>
+    <p class="title logo__title">v1.4.3</p>
   
 </a></div>
     
@@ -652,6 +652,28 @@ loading new data. This helps prevent out-of-memory errors when working with larg
 datasets. Set to 0 to disable the warning.</p>
 </dd>
 </dl>
+<p>The “Signal and image lists” group contains the display settings of the lists
+of signals, images and groups (see <a class="reference internal" href="overview.html#overview"><span class="std std-ref">Overview</span></a>):</p>
+<dl class="simple">
+<dt><strong>Show delete button when hovering list items</strong></dt><dd><p>When enabled (default), a delete button appears at the right of the signal,
+image or group under the mouse cursor in the signal and image lists (see
+<a class="reference internal" href="overview.html#overview"><span class="std std-ref">Overview</span></a>). Disable this option to hide the button: items can still be
+deleted with the “Remove” action of the “Edit” menu, or with the
+<kbd class="kbd docutils literal notranslate">Delete</kbd> key.</p>
+</dd>
+<dt><strong>Show object numbers in lists</strong></dt><dd><p>When enabled (default), the signal and image lists show the number of each
+signal or image (counted across groups) and of each group (<code class="docutils literal notranslate"><span class="pre">G1</span></code>, <code class="docutils literal notranslate"><span class="pre">G2</span></code>,
+…) at the left of its title (see <a class="reference internal" href="overview.html#overview"><span class="std std-ref">Overview</span></a>). These numbers are the
+ones used to get objects from the internal console (e.g. <code class="docutils literal notranslate"><span class="pre">dl[3]</span></code>), macros
+and remote clients.</p>
+</dd>
+<dt><strong>Object references in lists</strong></dt><dd><p>Position of the <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> reference of each signal or image (<code class="docutils literal notranslate"><span class="pre">#gUUID8</span></code> for
+groups) in the signal and image lists (see <a class="reference internal" href="overview.html#overview"><span class="std std-ref">Overview</span></a>): below its title
+(default, each item then takes two lines), after its title, on the same line
+(which keeps one line per item, for compact lists), or hidden. Whatever this
+option, the tooltip of each item gives its reference.</p>
+</dd>
+</dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Plugin-related settings (global enabling of third-party plugins, per-plugin
@@ -735,7 +757,8 @@ legends, plot titles and labels added with <em>Add object title to plot</em>. Th
 title edited in the Properties panel keeps its stored references. Result titles
 store 8-character references (<code class="docutils literal notranslate"><span class="pre">g</span></code>-prefixed for groups), while each object’s
 identity remains its full UUID. Signal, image and group items in the trees show
-their own <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> (or <code class="docutils literal notranslate"><span class="pre">#gUUID8</span></code>) reference below their title.</p>
+their own <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> (or <code class="docutils literal notranslate"><span class="pre">#gUUID8</span></code>) reference below their title, or after it
+(see <em>Object references in lists</em> in the “General” tab).</p>
 </dd>
 <dt><strong>Use current signal bounds</strong></dt><dd><p>When enabled, the xmin and xmax values for new signals are initialized from
 the current signal’s bounds. When disabled, default values are used.</p>
@@ -832,12 +855,6 @@ into four sub-tabs: Common, Signals, Images, and Results.</p>
 </dd>
 <dt><strong>Ignore title insertion message</strong></dt><dd><p>Suppress the information message when inserting an object title as an annotation label.</p>
 </dd>
-<dt><strong>Show delete button when hovering list items</strong></dt><dd><p>When enabled (default), a delete button appears at the right of the signal,
-image or group under the mouse cursor in the signal and image lists (see
-<a class="reference internal" href="overview.html#overview"><span class="std std-ref">Overview</span></a>). Disable this option to hide the button: items can still be
-deleted with the “Remove” action of the “Edit” menu, or with the
-<kbd class="kbd docutils literal notranslate">Delete</kbd> key.</p>
-</dd>
 </dl>
 </section>
 <section id="signals">
@@ -915,7 +932,8 @@ signal plots. This includes:</p>
 <dt><strong>Lock aspect ratio to 1:1</strong></dt><dd><p>When enabled, the aspect ratio of images is locked to 1:1. When disabled, the aspect
 ratio is determined by the physical pixel size (default and recommended setting).</p>
 </dd>
-<dt><strong>Eliminate outliers</strong></dt><dd><p>Percentage of the highest and lowest values to eliminate from the image histogram.
+<dt><strong>Eliminate outliers</strong></dt><dd><p>Total percentage of histogram mass to clip, split equally between the two ends.
+This adjusts the display contrast without changing image data.
 Recommended values are below 1%.</p>
 </dd>
 <dt><strong>Autoscale margin</strong></dt><dd><p>Percentage of margin to add around data when auto-scaling image plots (default:

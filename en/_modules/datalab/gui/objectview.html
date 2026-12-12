@@ -51,7 +51,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=02f2166e"></script>
+    <script src="../../../_static/documentation_options.js?v=a68a9277"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -145,7 +145,7 @@
     <img src="../../../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.2</p>
+    <p class="title logo__title">v1.4.3</p>
   
 </a></div>
     
@@ -544,6 +544,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">html</span><span class="w"> </span><span class="kn">import</span> <span class="n">escape</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">guidata.configtools</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_icon</span>
@@ -556,12 +557,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">datalab.objectmodel</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ObjectGroup</span><span class="p">,</span>
     <span class="n">find_title_references</span><span class="p">,</span>
+    <span class="n">get_number</span><span class="p">,</span>
     <span class="n">get_title_reference</span><span class="p">,</span>
     <span class="n">get_uuid</span><span class="p">,</span>
     <span class="n">resolve_title_references</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datalab.utils.qthelpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">block_signals</span><span class="p">,</span> <span class="n">event_pos</span><span class="p">,</span> <span class="n">view_item_option</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datalab.widgets.titledelegate</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">REFERENCE_POSITIONS</span><span class="p">,</span>
     <span class="n">TITLE_REFERENCE_ROLE</span><span class="p">,</span>
     <span class="n">ClickableTitleDelegate</span><span class="p">,</span>
 <span class="p">)</span>
@@ -603,7 +606,7 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">):</span>
             <span class="n">vlines</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
             <span class="k">if</span> <span class="n">vlines</span><span class="p">:</span>
-                <span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">:&lt;/b&gt; </span><span class="si">{</span><span class="n">vlines</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="mi">100</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s2">:&lt;/b&gt; </span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">vlines</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="mi">100</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span>
                 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">vlines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
                     <span class="n">text</span> <span class="o">+=</span> <span class="s2">" [...]"</span>
                 <span class="n">textlines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
@@ -618,7 +621,18 @@
 <div class="viewcode-block" id="SimpleObjectTree">
 <a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SimpleObjectTree</span><span class="p">(</span><span class="n">QW</span><span class="o">.</span><span class="n">QTreeWidget</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base object handling panel list widget, object (sig/ima) lists"""</span>
+<span class="w">    </span><span class="sd">"""Base object handling panel list widget, object (sig/ima) lists</span>
+
+<span class="sd">    The number of each object (``1`` to ``N`` in the panel, whatever its group) and</span>
+<span class="sd">    of each group (``G1`` to ``Gn``) is shown before its icon, unless hidden (see</span>
+<span class="sd">    :meth:`set_numbers_visible`). These numbers are positions, given by the model</span>
+<span class="sd">    when painted: they change when objects are removed or moved, and are never</span>
+<span class="sd">    stored. The ``#UUID8`` reference of each item is shown below its title, after</span>
+<span class="sd">    it (on the same line), or not at all (see :meth:`set_reference_position`), and</span>
+<span class="sd">    always in its tooltip, after its whole title. When long titles make the tree</span>
+<span class="sd">    scroll horizontally, it keeps its horizontal position when the current item</span>
+<span class="sd">    changes (see :meth:`scrollTo`).</span>
+<span class="sd">    """</span>
 
     <span class="n">SIG_ITEM_DOUBLECLICKED</span> <span class="o">=</span> <span class="n">QC</span><span class="o">.</span><span class="n">Signal</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
     <span class="n">SIG_CONTEXT_MENU</span> <span class="o">=</span> <span class="n">QC</span><span class="o">.</span><span class="n">Signal</span><span class="p">(</span><span class="n">QC</span><span class="o">.</span><span class="n">QPoint</span><span class="p">)</span>
@@ -636,6 +650,8 @@
             <span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_title_reference_display</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setItemDelegateForColumn</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_numbers_visible</span><span class="p">(</span><span class="n">Conf</span><span class="o">.</span><span class="n">show_object_numbers</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">reference_position</span> <span class="o">=</span> <span class="n">Conf</span><span class="o">.</span><span class="n">object_reference_position</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">viewport</span><span class="p">()</span><span class="o">.</span><span class="n">setMouseTracking</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
         <span class="c1"># Hover events let the view flag the hovered item, whatever the Qt style</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">viewport</span><span class="p">()</span><span class="o">.</span><span class="n">setAttribute</span><span class="p">(</span><span class="n">QC</span><span class="o">.</span><span class="n">Qt</span><span class="o">.</span><span class="n">WA_Hover</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
@@ -674,6 +690,98 @@
             <span class="n">index</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_title_reference_index</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">__title_reference_indexes</span><span class="p">[</span><span class="nb">id</span><span class="p">(</span><span class="n">model</span><span class="p">)]</span> <span class="o">=</span> <span class="n">index</span>
         <span class="k">return</span> <span class="n">index</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="p">[])</span>
+
+<div class="viewcode-block" id="SimpleObjectTree.set_numbers_visible">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.set_numbers_visible">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_numbers_visible</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">visible</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Show or hide the numbers of objects and groups</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            visible: True to show the numbers</span>
+<span class="sd">        """</span>
+        <span class="n">provider</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_number_text</span> <span class="k">if</span> <span class="n">visible</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">number_provider</span> <span class="o">=</span> <span class="n">provider</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_number_width</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">topLevelItemCount</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">resize_title_column</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">viewport</span><span class="p">()</span><span class="o">.</span><span class="n">update</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SimpleObjectTree.are_numbers_visible">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.are_numbers_visible">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">are_numbers_visible</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return True if the numbers of objects and groups are shown"""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">number_provider</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="SimpleObjectTree.set_reference_position">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.set_reference_position">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_reference_position</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the position of the ``#UUID8`` reference of objects and groups</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            position: ``"below"`` (below the title), ``"after"`` (after the title,</span>
+<span class="sd">             on the same line) or ``"hidden"``</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: if the position is unknown</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">position</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">REFERENCE_POSITIONS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid reference position: </span><span class="si">{</span><span class="n">position</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">reference_position</span> <span class="o">=</span> <span class="n">position</span>
+        <span class="c1"># Row heights depend on the position: lay the items out again</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">doItemsLayout</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">topLevelItemCount</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">resize_title_column</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">viewport</span><span class="p">()</span><span class="o">.</span><span class="n">update</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SimpleObjectTree.get_reference_position">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.get_reference_position">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_reference_position</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the position of the ``#UUID8`` reference of objects and groups</span>
+<span class="sd">        (see :meth:`set_reference_position`)"""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">reference_position</span></div>
+
+
+<div class="viewcode-block" id="SimpleObjectTree.get_number_text">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.get_number_text">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_number_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="n">QC</span><span class="o">.</span><span class="n">QModelIndex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the number shown for an item: ``3`` for the third object of the</span>
+<span class="sd">        model (``dl[3]`` in the internal console), ``G1`` for the first group</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            index: model index of the item</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Number text, empty if the item is not in the model</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">obj</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">objmodel</span><span class="o">.</span><span class="n">get_object_or_group</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">data</span><span class="p">(</span><span class="n">QC</span><span class="o">.</span><span class="n">Qt</span><span class="o">.</span><span class="n">UserRole</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+            <span class="c1"># The tree may hold items missing from the model (see update_tree)</span>
+            <span class="k">return</span> <span class="s2">""</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">ObjectGroup</span><span class="p">):</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"G</span><span class="si">{</span><span class="n">get_number</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">get_number</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="SimpleObjectTree.update_number_width">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.update_number_width">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_number_width</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Fit the space of the numbers to the largest numbers of objects and</span>
+<span class="sd">        groups"""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">are_numbers_visible</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">number_width</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">return</span>
+        <span class="n">obj_digits</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">objmodel</span><span class="p">)))</span>
+        <span class="n">group_digits</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">objmodel</span><span class="o">.</span><span class="n">get_groups</span><span class="p">())))</span>
+        <span class="n">metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fontMetrics</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title_delegate</span><span class="o">.</span><span class="n">number_width</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+            <span class="n">metrics</span><span class="o">.</span><span class="n">horizontalAdvance</span><span class="p">(</span><span class="s2">"0"</span> <span class="o">*</span> <span class="n">obj_digits</span><span class="p">),</span>
+            <span class="n">metrics</span><span class="o">.</span><span class="n">horizontalAdvance</span><span class="p">(</span><span class="s2">"G"</span> <span class="o">+</span> <span class="s2">"0"</span> <span class="o">*</span> <span class="n">group_digits</span><span class="p">),</span>
+        <span class="p">)</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return string representation"""</span>
@@ -875,7 +983,7 @@
             <span class="p">)</span>
             <span class="n">suffix</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" &amp;middot; </span><span class="si">{</span><span class="n">panel_str</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">panel_str</span> <span class="k">else</span> <span class="s2">""</span>
             <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">reference</span><span class="si">}</span><span class="s2">&lt;/b&gt; &amp;rarr; </span><span class="si">{</span><span class="n">obj</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="s2"> &lt;i&gt;(</span><span class="si">{</span><span class="n">kind</span><span class="si">}{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">)&lt;/i&gt;"</span>
+                <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">reference</span><span class="si">}</span><span class="s2">&lt;/b&gt; &amp;rarr; </span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s2"> &lt;i&gt;(</span><span class="si">{</span><span class="n">kind</span><span class="si">}{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">)&lt;/i&gt;"</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">""</span>
@@ -892,7 +1000,12 @@
 <span class="w">        </span><span class="sd">"""Update item"""</span>
         <span class="n">text</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">title</span>
         <span class="n">item</span><span class="o">.</span><span class="n">setText</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
-        <span class="n">tooltip_parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="n">get_title_reference</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+        <span class="c1"># The tooltip gives the whole title, which long titles may not show in</span>
+        <span class="c1"># the list, and the reference, whatever its position in the list</span>
+        <span class="n">tooltip_parts</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"&lt;p style='white-space:pre'&gt;&lt;b&gt;</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/b&gt;&lt;br&gt;#</span><span class="si">{</span><span class="n">reference</span><span class="si">}</span><span class="s2">&lt;/p&gt;"</span>
+        <span class="p">]</span>
         <span class="n">reference_tooltip</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_title_reference_tooltip</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">reference_tooltip</span><span class="p">:</span>
             <span class="n">tooltip_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reference_tooltip</span><span class="p">)</span>
@@ -902,7 +1015,7 @@
                 <span class="n">tooltip_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">meta_tooltip</span><span class="p">)</span>
         <span class="n">item</span><span class="o">.</span><span class="n">setToolTip</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tooltip_parts</span><span class="p">))</span>
         <span class="n">item</span><span class="o">.</span><span class="n">setData</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">QC</span><span class="o">.</span><span class="n">Qt</span><span class="o">.</span><span class="n">UserRole</span><span class="p">,</span> <span class="n">get_uuid</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span>
-        <span class="n">item</span><span class="o">.</span><span class="n">setData</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">TITLE_REFERENCE_ROLE</span><span class="p">,</span> <span class="n">get_title_reference</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span>
+        <span class="n">item</span><span class="o">.</span><span class="n">setData</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">TITLE_REFERENCE_ROLE</span><span class="p">,</span> <span class="n">reference</span><span class="p">)</span>
 
 <div class="viewcode-block" id="SimpleObjectTree.handle_title_reference_click">
 <a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.handle_title_reference_click">[docs]</a>
@@ -984,10 +1097,34 @@
 <a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.changeEvent">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">changeEvent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">QC</span><span class="o">.</span><span class="n">QEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Reimplement Qt method to keep hover events after a style change (some</span>
-<span class="sd">        styles disable them when unpolishing item views)"""</span>
+<span class="sd">        styles disable them when unpolishing item views), and to fit the space of</span>
+<span class="sd">        the numbers to the new font or style"""</span>
         <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">type</span><span class="p">()</span> <span class="o">==</span> <span class="n">QC</span><span class="o">.</span><span class="n">QEvent</span><span class="o">.</span><span class="n">StyleChange</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">viewport</span><span class="p">()</span><span class="o">.</span><span class="n">setAttribute</span><span class="p">(</span><span class="n">QC</span><span class="o">.</span><span class="n">Qt</span><span class="o">.</span><span class="n">WA_Hover</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">changeEvent</span><span class="p">(</span><span class="n">event</span><span class="p">)</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">changeEvent</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">type</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="n">QC</span><span class="o">.</span><span class="n">QEvent</span><span class="o">.</span><span class="n">StyleChange</span><span class="p">,</span> <span class="n">QC</span><span class="o">.</span><span class="n">QEvent</span><span class="o">.</span><span class="n">FontChange</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">update_number_width</span><span class="p">()</span></div>
+
+
+    <span class="c1"># pylint: disable=invalid-name</span>
+<div class="viewcode-block" id="SimpleObjectTree.scrollTo">
+<a class="viewcode-back" href="../../../features/advanced/api/objectview.html#datalab.gui.objectview.SimpleObjectTree.scrollTo">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scrollTo</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">index</span><span class="p">:</span> <span class="n">QC</span><span class="o">.</span><span class="n">QModelIndex</span><span class="p">,</span>
+        <span class="n">hint</span><span class="p">:</span> <span class="n">QW</span><span class="o">.</span><span class="n">QAbstractItemView</span><span class="o">.</span><span class="n">ScrollHint</span> <span class="o">=</span> <span class="n">QW</span><span class="o">.</span><span class="n">QAbstractItemView</span><span class="o">.</span><span class="n">EnsureVisible</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Reimplement Qt method to scroll vertically only</span>
+
+<span class="sd">        When long titles make the column wider than the viewport, Qt scrolls back</span>
+<span class="sd">        to its left edge whenever an item is made visible (e.g. after a click, or</span>
+<span class="sd">        when the current item changes): the horizontal position chosen by the user</span>
+<span class="sd">        is kept instead.</span>
+<span class="sd">        """</span>
+        <span class="n">hbar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">horizontalScrollBar</span><span class="p">()</span>
+        <span class="n">position</span> <span class="o">=</span> <span class="n">hbar</span><span class="o">.</span><span class="n">value</span><span class="p">()</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">scrollTo</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">hint</span><span class="p">)</span>
+        <span class="n">hbar</span><span class="o">.</span><span class="n">setValue</span><span class="p">(</span><span class="n">position</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SimpleObjectTree.populate_tree">
@@ -1081,13 +1218,14 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">resize_title_column</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">QW</span><span class="o">.</span><span class="n">QTreeWidgetItem</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fit the title column to the titles.</span>
+<span class="w">        </span><span class="sd">"""Fit the title column to the titles, preceded by their numbers.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            items: Items just added to a tree whose column was already fitted to</span>
 <span class="sd">             the other items: the column is only widened if one of them needs it,</span>
 <span class="sd">             without measuring every title again. All items when None.</span>
 <span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_number_width</span><span class="p">()</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_title_reference_indexes</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">items</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">resizeColumnToContents</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>

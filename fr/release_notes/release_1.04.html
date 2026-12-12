@@ -10,10 +10,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://datalab-platform.com/release_notes/release_1.04.html" />
 <meta property="og:site_name" content="DataLab" />
-<meta property="og:description" content="DataLab Version 1.4.2: Prérequis: DataLab-Platform:- Sigima ≥ 1.4.2 est requis pour préserver les valeurs fractionnaires lors de la normalisation des images entières., SigimaX ≥ 1.1.2 est requis po..." />
+<meta property="og:description" content="DataLab Version 1.4.3: Prérequis: DataLab-Platform:- SigimaX ≥ 1.1.3 est requis pour afficher les images contenant des valeurs infinies.., PlotPyStack:- guidata ≥ 3.17.4 est requis pour afficher sa..." />
 <meta property="og:image" content="https://raw.githubusercontent.com/DataLab-Platform/DataLab/main/doc/images/DataLab-banner.png" />
 <meta property="og:image:alt" content="DataLab" />
-<meta name="description" content="DataLab Version 1.4.2: Prérequis: DataLab-Platform:- Sigima ≥ 1.4.2 est requis pour préserver les valeurs fractionnaires lors de la normalisation des images entières., SigimaX ≥ 1.1.2 est requis po..." />
+<meta name="description" content="DataLab Version 1.4.3: Prérequis: DataLab-Platform:- SigimaX ≥ 1.1.3 est requis pour afficher les images contenant des valeurs infinies.., PlotPyStack:- guidata ≥ 3.17.4 est requis pour afficher sa..." />
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G8M9T0EGN0"></script>
@@ -60,7 +60,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=8a7efa6c"></script>
+    <script src="../_static/documentation_options.js?v=2e067e75"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -157,7 +157,7 @@
     <img src="../_static/DataLab-Title.svg" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">v1.4.2</p>
+    <p class="title logo__title">v1.4.3</p>
   
 </a></div>
     
@@ -554,10 +554,44 @@
                   
   <section id="version-1-4">
 <h1>Version 1.4<a class="headerlink" href="#version-1-4" title="Lien vers cette rubrique">#</a></h1>
-<section id="datalab-version-1-4-2">
-<h2>DataLab Version 1.4.2<a class="headerlink" href="#datalab-version-1-4-2" title="Lien vers cette rubrique">#</a></h2>
+<section id="datalab-version-1-4-3">
+<h2>DataLab Version 1.4.3<a class="headerlink" href="#datalab-version-1-4-3" title="Lien vers cette rubrique">#</a></h2>
 <section id="requirements">
 <h3>Prérequis<a class="headerlink" href="#requirements" title="Lien vers cette rubrique">#</a></h3>
+<ul class="simple">
+<li><p><strong>DataLab-Platform</strong> :</p>
+<ul>
+<li><p>SigimaX ≥ 1.1.3 est requis pour afficher les images contenant des valeurs infinies.</p></li>
+</ul>
+</li>
+<li><p><strong>PlotPyStack</strong> :</p>
+<ul>
+<li><p>guidata ≥ 3.17.4 est requis pour afficher sans avertissement les tableaux contenant des valeurs infinies dans l’éditeur de tableaux, et pour écrire dans la console interne pendant le dessin d’un graphique sans fermer DataLab.</p></li>
+<li><p>PlotPy ≥ 2.13.0 est requis : son outil de statistiques du signal affiche la distance entre les curseurs et n’émet plus d’avertissement lorsque l’intervalle ne contient aucun échantillon.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="bug-fixes-since-version-1-4-2">
+<h3>🛠️ Corrections de bugs depuis la version 1.4.2<a class="headerlink" href="#bug-fixes-since-version-1-4-2" title="Lien vers cette rubrique">#</a></h3>
+<ul class="simple">
+<li><p><strong>Plantage avec l’outil de statistiques du signal</strong> : lorsque la console interne était activée (réglage par défaut, même si le panneau de la console était masqué), DataLab se fermait brutalement, sans aucun message d’erreur, dès un clic sur le graphique avec l’outil <strong>Statistiques du signal</strong> de la barre d’outils du graphique des signaux, ou lorsque l’intervalle de cet outil ne contenait aucun échantillon du signal : les avertissements émis pendant le dessin des statistiques étaient affichés dans la console au beau milieu du dessin. Les statistiques n’émettent plus ces avertissements, et les sorties écrites dans la console pendant le dessin d’un graphique sont désormais affichées une fois le dessin terminé (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/621">l’issue #621</a>).</p></li>
+<li><p><strong>Distance entre les curseurs de l’outil de statistiques du signal</strong> : toutes les valeurs de l’outil <strong>Statistiques du signal</strong>, y compris <code class="docutils literal notranslate"><span class="pre">∆x</span></code>, étaient calculées à partir des seuls échantillons du dernier signal sélectionné situés entre les deux curseurs. Pour mesurer l’intervalle entre deux événements de deux signaux ne couvrant pas la même plage en X (par exemple le retard entre deux fronts montants), <code class="docutils literal notranslate"><span class="pre">∆x</span></code> était tronqué à la partie de l’intervalle couverte par ce signal et dépendait de l’ordre de sélection, et toutes les valeurs valaient <code class="docutils literal notranslate"><span class="pre">nan</span></code> (ou 🛑) lorsque ce signal n’avait aucun échantillon entre les curseurs. Une seconde étiquette, <strong>Intervalle en X</strong>, suit désormais l’intervalle en bas du graphique : elle affiche les positions des curseurs et la distance qui les sépare (<code class="docutils literal notranslate"><span class="pre">∆x</span></code>), quels que soient les signaux. L’étiquette des statistiques commence désormais par le nombre d’échantillons du signal dans l’intervalle, nomme leur étendue en X <code class="docutils literal notranslate"><span class="pre">∆x(échantillons)</span></code> et affiche « Aucun échantillon dans l’intervalle » lorsque le signal n’a aucun échantillon entre les curseurs. L’étiquette de l’outil de curseurs <strong>Intervalle en Y</strong> suit désormais elle aussi son intervalle, à droite du graphique (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/622">l’issue #622</a>).</p></li>
+<li><p><strong>Propriétés de plusieurs objets (⚠️ perte de données)</strong> : lorsque plusieurs signaux ou images étaient sélectionnés, cliquer sur <strong>Appliquer</strong> dans le panneau <strong>Propriétés</strong>, par exemple pour donner la même plage de LUT à plusieurs images, remplaçait aussi, sans avertissement, les données de chaque objet sélectionné par celles de l’objet affiché dans le panneau si ces données contenaient des valeurs NaN : toutes les images devenaient identiques. Les métadonnées modifiées dans le panneau <strong>Propriétés</strong> étaient aussi copiées dans chaque objet sélectionné, y compris les identifiants internes de l’objet affiché dans le panneau. Les autres propriétés (titre, libellés et unités des axes, plage de LUT, …) sont toujours appliquées à tous les objets sélectionnés, mais chaque objet conserve désormais ses données et ses métadonnées : les données ou les métadonnées modifiées dans le panneau <strong>Propriétés</strong> ne s’appliquent qu’à l’objet qui y est affiché (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/617">l’issue #617</a>).</p></li>
+<li><p><strong>Images contenant des valeurs infinies</strong> : une image contenant des valeurs infinies mais aucune valeur NaN, par exemple le résultat d’une division par une image contenant des zéros, ou une région d’intérêt extraite d’un tel résultat, n’était pas affichée : un message d’erreur se terminant par <code class="docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">autodetected</span> <span class="pre">range</span> <span class="pre">of</span> <span class="pre">[-inf,</span> <span class="pre">inf]</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">finite</span></code> s’affichait à la place. Comme les valeurs NaN, les valeurs infinies sont désormais affichées comme 0, sans modification des données de l’image (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/617">l’issue #617</a>).</p></li>
+<li><p><strong>Éditeur de tableaux</strong> : afficher les valeurs d’une image contenant des valeurs infinies, par exemple avec le bouton <strong>Modifier le contenu du tableau</strong> du panneau <strong>Propriétés</strong>, affichait dans la console des avertissements tels que <code class="docutils literal notranslate"><span class="pre">RuntimeWarning:</span> <span class="pre">invalid</span> <span class="pre">value</span> <span class="pre">encountered</span> <span class="pre">in</span> <span class="pre">scalar</span> <span class="pre">divide</span></code> et donnait la même couleur de fond à toutes les cellules. Les couleurs de fond ne dépendent désormais que des valeurs finies : les valeurs NaN et infinies sont affichées sans couleur de fond (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/617">l’issue #617</a>).</p></li>
+<li><p><strong>Traduction française</strong> : le paramètre d’image de l’onglet <strong>Visualisation</strong> des préférences s’intitule désormais « Écrêter les extrêmes ». Son infobulle précise qu’il ajuste le contraste à partir de l’histogramme, sans recadrer l’image ni modifier les pixels (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/617">l’issue #617</a> ; voir aussi <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/619">l’issue #619</a>).</p></li>
+<li><p><strong>Assistant IA</strong> : Entrée envoie désormais le prompt, comme dans DataLab-Web, au lieu d’insérer un retour à la ligne. Ctrl+Entrée envoie toujours le message, et Maj+Entrée insère un retour à la ligne, même lorsque Ctrl est maintenue. La touche Entrée du pavé numérique suit les mêmes règles (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/615">l’issue #615</a>).</p></li>
+<li><p><strong>Numéros des objets</strong> : depuis la version 1.4.0, les listes de signaux et d’images n’affichaient plus les numéros qui permettent d’obtenir les objets depuis la console interne (par exemple <code class="docutils literal notranslate"><span class="pre">dl[3]</span></code>), les macros et les clients distants (par exemple <code class="docutils literal notranslate"><span class="pre">get_object(3)</span></code> ou <code class="docutils literal notranslate"><span class="pre">select_groups([1])</span></code>), et les tableaux de résultats n’identifiaient leurs lignes que par des références de 8 caractères (par exemple <code class="docutils literal notranslate"><span class="pre">stats(1a2b3c4d)</span></code>) : il était difficile de savoir à quel objet correspondait un numéro ou une ligne. Les listes affichent désormais le numéro de chaque signal ou image (compté d’un groupe à l’autre) et de chaque groupe (<code class="docutils literal notranslate"><span class="pre">G1</span></code>, <code class="docutils literal notranslate"><span class="pre">G2</span></code>, …) à gauche de son titre ; les numéros suivent les suppressions et les déplacements, et peuvent être masqués dans les paramètres. Chaque ligne d’un tableau de résultats commence désormais par le numéro de l’objet, son titre, la région d’intérêt (le cas échéant) et la fonction d’analyse. Dans la console interne, <code class="docutils literal notranslate"><span class="pre">dl</span></code> liste le numéro, la référence et le titre de chaque objet du panneau courant, et <code class="docutils literal notranslate"><span class="pre">dl[&quot;#1a2b3c4d&quot;]</span></code> retourne l’objet affiché avec cette référence, de même que <code class="docutils literal notranslate"><span class="pre">get_object</span></code> dans les macros et les clients distants. Les listes peuvent aussi être de nouveau compactes : la référence <code class="docutils literal notranslate"><span class="pre">#UUID8</span></code> de chaque élément, affichée sur une seconde ligne sous son titre, ce qui double la hauteur des listes, peut désormais être affichée après le titre, sur la même ligne, ou masquée, avec le nouveau paramètre <strong>Référence des objets dans les listes</strong> ; l’info-bulle de chaque élément la donne toujours. Ce paramètre, celui qui masque les numéros et celui qui masque le bouton de suppression de l’élément survolé sont regroupés dans le nouveau groupe <strong>Listes de signaux et d’images</strong> de l’onglet <strong>Général</strong> des préférences ; l’option du bouton de suppression se trouvait auparavant dans l’onglet <strong>Visualisation</strong> (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/607">l’issue #607</a>).</p></li>
+<li><p><strong>Titres longs dans les listes de signaux et d’images</strong> : après avoir fait défiler une liste vers la droite pour lire la fin de titres longs, cliquer sur un autre objet, ou s’y déplacer avec les touches fléchées, ramenait la liste à gauche : il fallait la faire défiler de nouveau après chaque sélection. La liste conserve désormais sa position horizontale, et l’info-bulle de chaque objet et de chaque groupe commence par son titre complet (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/610">l’issue #610</a>).</p></li>
+<li><p><strong>Info-bulles des listes de signaux et d’images</strong> : l’info-bulle d’un objet n’affichait pas correctement les métadonnées et les titres de ses objets sources contenant <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> ou <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> : par exemple, une valeur de métadonnée <code class="docutils literal notranslate"><span class="pre">&lt;none&gt;</span></code> n’était pas affichée du tout, et un titre source tel que <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&lt;</span> <span class="pre">b</span></code> pouvait masquer la suite de la ligne. Ces textes sont désormais affichés tels quels (corrige <a class="reference external" href="https://github.com/DataLab-Platform/DataLab/issues/611">l’issue #611</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="datalab-version-1-4-2">
+<h2>DataLab Version 1.4.2<a class="headerlink" href="#datalab-version-1-4-2" title="Lien vers cette rubrique">#</a></h2>
+<section id="id1">
+<h3>Prérequis<a class="headerlink" href="#id1" title="Lien vers cette rubrique">#</a></h3>
 <ul class="simple">
 <li><p><strong>DataLab-Platform</strong> :</p>
 <ul>
@@ -594,8 +628,8 @@
 </section>
 <section id="datalab-version-1-4-1">
 <h2>DataLab Version 1.4.1<a class="headerlink" href="#datalab-version-1-4-1" title="Lien vers cette rubrique">#</a></h2>
-<section id="id1">
-<h3>Prérequis<a class="headerlink" href="#id1" title="Lien vers cette rubrique">#</a></h3>
+<section id="id2">
+<h3>Prérequis<a class="headerlink" href="#id2" title="Lien vers cette rubrique">#</a></h3>
 <ul class="simple">
 <li><p>Les prérequis d’exécution sont inchangés depuis la version 1.4.0.</p></li>
 <li><p><strong>Bibliothèques tierces</strong> :</p>
@@ -662,8 +696,8 @@
 </section>
 <section id="datalab-version-1-4-0">
 <h2>DataLab Version 1.4.0<a class="headerlink" href="#datalab-version-1-4-0" title="Lien vers cette rubrique">#</a></h2>
-<section id="id2">
-<h3>Prérequis<a class="headerlink" href="#id2" title="Lien vers cette rubrique">#</a></h3>
+<section id="id3">
+<h3>Prérequis<a class="headerlink" href="#id3" title="Lien vers cette rubrique">#</a></h3>
 <ul class="simple">
 <li><p><strong>DataLab-Platform</strong> :</p>
 <ul>
@@ -1128,20 +1162,25 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab-version-1-4-2">DataLab Version 1.4.2</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab-version-1-4-3">DataLab Version 1.4.3</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Prérequis</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes-since-version-1-4-2">🛠️ Corrections de bugs depuis la version 1.4.2</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab-version-1-4-2">DataLab Version 1.4.2</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Prérequis</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes-since-version-1-4-1">🛠️ Corrections de bugs depuis la version 1.4.1</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab-version-1-4-1">DataLab Version 1.4.1</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Prérequis</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Prérequis</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes-since-version-1-4-0">🛠️ Corrections de bugs depuis la version 1.4.0</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation-since-version-1-4-0">📖 Documentation depuis la version 1.4.0</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#improvements-since-version-1-4-0">🔧 Améliorations depuis la version 1.4.0</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datalab-version-1-4-0">DataLab Version 1.4.0</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Prérequis</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Prérequis</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-features">✨ Nouvelles fonctionnalités</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changes">🔄 Changements</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes">🛠️ Corrections de bugs</a></li>
